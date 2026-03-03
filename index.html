@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Iffat Appi</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    overflow:hidden;
+    font-family:'Poppins',sans-serif;
+    background:#0b0320;
+    color:white;
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+.center{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+}
+
+button{
+    padding:18px 40px;
+    font-size:20px;
+    border:none;
+    border-radius:40px;
+    cursor:pointer;
+    background:linear-gradient(45deg,#ff4da6,#ffcc00);
+    color:white;
+    font-weight:bold;
+    box-shadow:0 0 25px #ff66cc;
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+    0%{box-shadow:0 0 15px #ff66cc}
+    50%{box-shadow:0 0 40px #ffccff}
+    100%{box-shadow:0 0 15px #ff66cc}
+}
+
+.hidden{display:none}
+
+h1{
+    font-family:'Great Vibes',cursive;
+    font-size:70px;
+    color:#ffd700;
+    text-shadow:0 0 20px #ff66cc;
+    margin-bottom:20px;
+}
+
+.message{
+    max-width:700px;
+    margin:auto;
+    font-size:18px;
+    line-height:1.8;
+    opacity:0;
+    animation:fadeIn 3s forwards;
+    animation-delay:1s;
+}
+
+@keyframes fadeIn{
+    to{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="center" id="startScreen">
+    <button onclick="startSurprise()">✨ Tap For Surprise ✨</button>
+</div>
+
+<div class="center hidden" id="mainContent">
+    <h1>Happy Birthday Iffat Appi 👑</h1>
+    <div class="message">
+        Iffat Appi,<br><br>
+        Shayad hum roz baat na kar paayein…<br>
+        shayad hum ek hi sheher me bhi nahi rehte…<br><br>
+        Lekin sach ye hai ki aap meri zindagi ka<br>
+        ek bahut hi khoobsurat hissa ho 🤍<br><br>
+        Allah aapko lambi umar de,<br>
+        har khushi de,<br>
+        aur aapki zindagi ko noor se bhar de ✨<br><br>
+        Aaj ka din sirf aapka hai —<br>
+        Princess wali feeling to banti hai 👑<br><br>
+        Stay happy, stay blessed,<br>
+        aur hamesha meri special Appi raho 💖
+    </div>
+</div>
+
+<script>
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let fireworks=[];
+let particles=[];
+let started=false;
+
+function random(min,max){return Math.random()*(max-min)+min;}
+
+function Firework(){
+    this.x=random(0,canvas.width);
+    this.y=canvas.height;
+    this.targetY=random(100,canvas.height/2);
+    this.speed=4;
+    this.color=`hsl(${random(0,360)},100%,60%)`;
+}
+
+Firework.prototype.update=function(){
+    this.y-=this.speed;
+    if(this.y<=this.targetY){
+        for(let i=0;i<50;i++){
+            particles.push(new Particle(this.x,this.y,this.color));
+        }
+        fireworks.splice(fireworks.indexOf(this),1);
+    }
+}
+
+Firework.prototype.draw=function(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,3,0,Math.PI*2);
+    ctx.fillStyle=this.color;
+    ctx.fill();
+}
+
+function Particle(x,y,color){
+    this.x=x;
+    this.y=y;
+    this.color=color;
+    this.angle=random(0,Math.PI*2);
+    this.speed=random(2,6);
+    this.alpha=1;
+}
+
+Particle.prototype.update=function(){
+    this.x+=Math.cos(this.angle)*this.speed;
+    this.y+=Math.sin(this.angle)*this.speed;
+    this.alpha-=0.02;
+}
+
+Particle.prototype.draw=function(){
+    ctx.globalAlpha=this.alpha;
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,2,0,Math.PI*2);
+    ctx.fillStyle=this.color;
+    ctx.fill();
+    ctx.globalAlpha=1;
+}
+
+function animate(){
+    requestAnimationFrame(animate);
+    ctx.fillStyle="rgba(11,3,32,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    if(started && Math.random()<0.05){
+        fireworks.push(new Firework());
+    }
+
+    fireworks.forEach((f,i)=>{f.update();f.draw();});
+    particles.forEach((p,i)=>{
+        p.update();p.draw();
+        if(p.alpha<=0){particles.splice(i,1);}
+    });
+}
+
+function startSurprise(){
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("mainContent").classList.remove("hidden");
+    started=true;
+}
+
+animate();
+</script>
+
+</body>
+</html>
